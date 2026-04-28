@@ -1,5 +1,6 @@
 'use client'
 import { useState, useEffect } from 'react'
+import Link from "next/link";
 
 export default function Topbar({ onOpenRef, sidebarOpen, setSidebarOpen }) {
   const [activeChain, setActiveChain] = useState('SOL')
@@ -89,9 +90,14 @@ export default function Topbar({ onOpenRef, sidebarOpen, setSidebarOpen }) {
       </button> */}
 
       {/* Avatar with User ID initial */}
-      <div className="w-7 h-7 rounded-full bg-gradient-to-br from-[#7c3aed] to-[#06b6d4] flex items-center justify-center text-xs font-black text-white cursor-pointer hover:scale-105 transition-transform shadow-[0_0_8px_rgba(124,58,237,0.4)]">
+      {/* <div className="w-7 h-7 rounded-full bg-gradient-to-br from-[#7c3aed] to-[#06b6d4] flex items-center justify-center text-xs font-black text-white cursor-pointer hover:scale-105 transition-transform shadow-[0_0_8px_rgba(124,58,237,0.4)]">
         {userId ? userId.charAt(0).toUpperCase() : 'A'}
-      </div>
+      </div> */}
+      <Link href="/profile">
+  <div className="w-7 h-7 rounded-full bg-gradient-to-br from-[#7c3aed] to-[#06b6d4] flex items-center justify-center text-xs font-black text-white cursor-pointer hover:scale-105 transition-transform shadow-[0_0_8px_rgba(124,58,237,0.4)]">
+    {userId ? userId.charAt(0).toUpperCase() : 'A'}
+  </div>
+</Link>
     </div>
   )
 }

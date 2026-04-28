@@ -1,4 +1,3 @@
-
 // 'use client'
 
 // import React, { useState, useEffect } from "react"
@@ -76,9 +75,25 @@
 //       const data = await response.json()
 //       if (!response.ok) throw new Error(data.message || "Login failed")
 
+//       // Store data in localStorage
 //       localStorage.setItem('authToken', data.token || data.accessToken || `api_token_${Date.now()}`)
 //       localStorage.setItem('userEmail', email)
-//       localStorage.setItem('UserId', UserId)
+      
+//       // Store UserId from response
+//       if (data.UserId) {
+//         localStorage.setItem('UserId', data.UserId)
+//       }
+      
+//       // Also store any other important data from response
+//       if (data.data) {
+//         localStorage.setItem('userData', JSON.stringify(data.data))
+//       }
+
+//       console.log('Stored in localStorage:', {
+//         userEmail: localStorage.getItem('userEmail'),
+//         UserId: localStorage.getItem('UserId'),
+//         fullResponse: data
+//       })
 
 //       toast.success("Login successful!")
 //       setTimeout(() => { window.location.href = '/dashboard' }, 1000)
@@ -346,7 +361,6 @@
 //   )
 // }
 
-
 'use client'
 
 import React, { useState, useEffect } from "react"
@@ -373,6 +387,18 @@ export default function LoginPage() {
   const [error, setError] = useState("")
   const [loading, setLoading] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
+  
+  // Validation states
+  const [touched, setTouched] = useState({
+    email: false,
+    password: false,
+    captcha: false
+  })
+  const [validationErrors, setValidationErrors] = useState({
+    email: "",
+    password: "",
+    captcha: ""
+  })
 
   const { isLoggedIn } = useAuth()
   const router = useRouter()
@@ -381,11 +407,85 @@ export default function LoginPage() {
     if (isLoggedIn) router.push('/dashboard')
   }, [isLoggedIn, router])
 
+  // Validation functions
+  const validateEmail = (value) => {
+    if (!value.trim()) return "Email is required"
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return "Please enter a valid email address"
+    return ""
+  }
+
+  const validatePassword = (value) => {
+    if (!value.trim()) return "Password is required"
+    return ""
+  }
+
+  const validateCaptcha = (value) => {
+    if (!value.trim()) return "Captcha is required"
+    if (value.toUpperCase() !== captchaText) return "Invalid captcha"
+    return ""
+  }
+
+  // Real-time validation
+  const validateField = (field, value) => {
+    let errorMsg = ""
+    switch(field) {
+      case "email":
+        errorMsg = validateEmail(value)
+        break
+      case "password":
+        errorMsg = validatePassword(value)
+        break
+      case "captcha":
+        errorMsg = validateCaptcha(value)
+        break
+    }
+    setValidationErrors(prev => ({ ...prev, [field]: errorMsg }))
+    return errorMsg === ""
+  }
+
+  const handleFieldChange = (field, value) => {
+    switch(field) {
+      case "email":
+        setEmail(value)
+        break
+      case "password":
+        setPassword(value)
+        break
+      case "captcha":
+        setCaptchaInput(value)
+        break
+    }
+    if (touched[field]) {
+      validateField(field, value)
+    }
+  }
+
+  const handleFieldBlur = (field) => {
+    setTouched(prev => ({ ...prev, [field]: true }))
+    let value = ""
+    switch(field) {
+      case "email":
+        value = email
+        break
+      case "password":
+        value = password
+        break
+      case "captcha":
+        value = captchaInput
+        break
+    }
+    validateField(field, value)
+  }
+
   const handleRefreshCaptcha = (e) => {
     if (e) e.preventDefault()
     setCaptchaText(createRandomString())
     setCaptchaInput("")
     setError("")
+    // Reset captcha validation
+    if (touched.captcha) {
+      setValidationErrors(prev => ({ ...prev, captcha: "" }))
+    }
   }
 
   const handleAudioCaptcha = (e) => {
@@ -402,14 +502,20 @@ export default function LoginPage() {
     setLoading(true)
     setError("")
 
-    if (!captchaInput?.trim()) {
-      toast.error("Captcha is required")
-      setLoading(false)
-      return
-    }
-    if (captchaInput.toUpperCase() !== captchaText) {
-      toast.error("Invalid captcha")
-      handleRefreshCaptcha()
+    // Mark all fields as touched
+    setTouched({
+      email: true,
+      password: true,
+      captcha: true
+    })
+
+    // Validate all fields
+    const isEmailValid = validateField("email", email)
+    const isPasswordValid = validateField("password", password)
+    const isCaptchaValid = validateField("captcha", captchaInput)
+
+    if (!isEmailValid || !isPasswordValid || !isCaptchaValid) {
+      toast.error("Please fix the validation errors")
       setLoading(false)
       return
     }
@@ -428,12 +534,10 @@ export default function LoginPage() {
       localStorage.setItem('authToken', data.token || data.accessToken || `api_token_${Date.now()}`)
       localStorage.setItem('userEmail', email)
       
-      // Store UserId from response
       if (data.UserId) {
         localStorage.setItem('UserId', data.UserId)
       }
       
-      // Also store any other important data from response
       if (data.data) {
         localStorage.setItem('userData', JSON.stringify(data.data))
       }
@@ -474,10 +578,10 @@ export default function LoginPage() {
     </svg>
   )
 
-  // Shared input style
+  // Shared input style with error state
   const inputStyle = (hasError = false) => ({
     background: "rgba(37,211,188,0.05)",
-    border: `1px solid ${hasError ? "rgba(239,68,68,0.45)" : "rgba(37,211,188,0.15)"}`,
+    border: `1px solid ${hasError ? "rgba(239,68,68,0.6)" : "rgba(37,211,188,0.15)"}`,
     color: "#e0faf6",
     caretColor: TEAL,
   })
@@ -485,13 +589,15 @@ export default function LoginPage() {
   const inputCls = "w-full px-3 py-3 rounded-xl text-sm outline-none transition-all placeholder-[rgba(37,211,188,0.25)]"
   const labelCls = "block text-[12px] font-mono tracking-[1.5px] uppercase mb-1.5"
   const labelStyle = { color: "rgba(37,211,188,0.45)" }
+  const errorLabelStyle = { color: "#ef4444", fontSize: "11px", marginTop: "6px", fontFamily: "monospace" }
 
-  const handleFocus = (e) => {
+  const handleInputFocus = (e) => {
     e.target.style.borderColor = "rgba(37,211,188,0.5)"
     e.target.style.background = "rgba(37,211,188,0.08)"
   }
-  const handleBlur = (e, hasError = false) => {
-    e.target.style.borderColor = hasError ? "rgba(239,68,68,0.45)" : "rgba(37,211,188,0.15)"
+  
+  const handleInputBlur = (e, hasError = false) => {
+    e.target.style.borderColor = hasError ? "rgba(239,68,68,0.6)" : "rgba(37,211,188,0.15)"
     e.target.style.background = "rgba(37,211,188,0.05)"
   }
 
@@ -521,15 +627,11 @@ export default function LoginPage() {
           backgroundSize: "40px 40px",
         }} />
 
-        {/* Orb top-left */}
+        {/* Orb effects */}
         <div className="absolute rounded-full pointer-events-none -top-28 -left-28 w-96 h-96"
           style={{ background: "rgba(37,211,188,0.08)", filter: "blur(80px)" }} />
-
-        {/* Orb bottom-right */}
         <div className="absolute w-64 h-64 rounded-full pointer-events-none -bottom-20 -right-16"
           style={{ background: "rgba(15,110,86,0.12)", filter: "blur(70px)" }} />
-
-        {/* Center glow */}
         <div className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full pointer-events-none top-1/2 left-1/2 w-96 h-96"
           style={{ background: "rgba(37,211,188,0.03)", filter: "blur(100px)" }} />
 
@@ -551,8 +653,6 @@ export default function LoginPage() {
             <img src="/Logo.png" alt="Logo" className="object-contain w-auto h-10" />
           </div>
 
-        
-
           {/* Divider */}
           <div className="flex items-center gap-3 mt-6 mb-7">
             <div className="flex-1 h-px" style={{ background: "rgba(37,211,188,0.12)" }} />
@@ -564,7 +664,7 @@ export default function LoginPage() {
 
           <form onSubmit={handleSubmit} className="space-y-4">
 
-            {/* Error box */}
+            {/* General error box */}
             {error && (
               <div className="px-3 py-2.5 rounded-lg text-[11px] font-mono"
                 style={{ background: "rgba(239,68,68,0.07)", border: "1px solid rgba(239,68,68,0.2)", color: "rgba(252,165,165,0.9)" }}>
@@ -572,29 +672,39 @@ export default function LoginPage() {
               </div>
             )}
 
-            {/* Email */}
+            {/* Email Field */}
             <div>
               <label className={labelCls} style={labelStyle}>Email</label>
-              <input type="email" value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="Enter Email" required
-                className={inputCls} style={inputStyle()}
-                onFocus={handleFocus} onBlur={handleBlur}
+              <input 
+                type="email" 
+                value={email}
+                onChange={(e) => handleFieldChange("email", e.target.value)}
+                onBlur={() => handleFieldBlur("email")}
+                placeholder="Enter Email" 
+                required
+                className={inputCls} 
+                style={inputStyle(!!validationErrors.email && touched.email)}
+                onFocus={handleInputFocus}
               />
+              {touched.email && validationErrors.email && (
+                <div style={errorLabelStyle}>⚠ {validationErrors.email}</div>
+              )}
             </div>
 
-            {/* Password */}
+            {/* Password Field */}
             <div>
               <label className={labelCls} style={labelStyle}>Password</label>
               <div className="relative">
                 <input
                   type={showPassword ? "text" : "password"}
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter Password" required
+                  onChange={(e) => handleFieldChange("password", e.target.value)}
+                  onBlur={() => handleFieldBlur("password")}
+                  placeholder="Enter Password" 
+                  required
                   className="w-full pl-3 pr-10 py-3 rounded-xl text-sm outline-none transition-all placeholder-[rgba(37,211,188,0.25)]"
-                  style={inputStyle()}
-                  onFocus={handleFocus} onBlur={handleBlur}
+                  style={inputStyle(!!validationErrors.password && touched.password)}
+                  onFocus={handleInputFocus}
                 />
                 <button type="button" onClick={() => setShowPassword((p) => !p)}
                   aria-label={showPassword ? "Hide password" : "Show password"}
@@ -603,6 +713,9 @@ export default function LoginPage() {
                   {showPassword ? <EyeOffIcon /> : <EyeIcon />}
                 </button>
               </div>
+              {touched.password && validationErrors.password && (
+                <div style={errorLabelStyle}>⚠ {validationErrors.password}</div>
+              )}
               <button type="button" onClick={() => router.push('/forgotpassword')}
                 className="mt-1.5 ml-auto block text-[12px] font-mono transition-colors"
                 style={{ color: "rgba(37,211,188,0.4)" }}
@@ -612,19 +725,23 @@ export default function LoginPage() {
               </button>
             </div>
 
-            {/* Captcha */}
+            {/* Captcha Field */}
             <div>
               <label className={labelCls} style={labelStyle}>Captcha</label>
               <div className="flex flex-wrap items-center gap-3 md:flex-nowrap">
                 <div className="relative flex-grow">
-                  <input value={captchaInput}
-                    onChange={(e) => setCaptchaInput(e.target.value)}
+                  <input 
+                    value={captchaInput}
+                    onChange={(e) => handleFieldChange("captcha", e.target.value)}
+                    onBlur={() => handleFieldBlur("captcha")}
                     onPaste={(e) => e.preventDefault()}
                     onCopy={(e) => e.preventDefault()}
                     onCut={(e) => e.preventDefault()}
-                    placeholder="Enter Captcha" required
-                    className={inputCls} style={inputStyle()}
-                    onFocus={handleFocus} onBlur={handleBlur}
+                    placeholder="Enter Captcha" 
+                    required
+                    className={inputCls} 
+                    style={inputStyle(!!validationErrors.captcha && touched.captcha)}
+                    onFocus={handleInputFocus}
                   />
                 </div>
 
@@ -667,9 +784,12 @@ export default function LoginPage() {
                   </button>
                 </div>
               </div>
+              {touched.captcha && validationErrors.captcha && (
+                <div style={errorLabelStyle}>⚠ {validationErrors.captcha}</div>
+              )}
             </div>
 
-            {/* Login button — solid teal */}
+            {/* Login button */}
             <button type="submit" disabled={loading}
               className="w-full mt-2 py-3.5 rounded-xl text-sm font-bold tracking-widest uppercase transition-all flex justify-center items-center gap-2.5 disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.99]"
               style={{

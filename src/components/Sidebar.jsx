@@ -1,8 +1,10 @@
 'use client'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
+import { useRouter } from 'next/navigation'
 
 export default function Sidebar() {
+  const route  = useRouter()
   const [uptime, setUptime] = useState('14h 35m 00s')
 
   useEffect(() => {
@@ -16,6 +18,18 @@ export default function Sidebar() {
     }, 1000)
     return () => clearInterval(t)
   }, [])
+
+
+// const handleSignout = () => {
+//   // Remove all auth data from localStorage
+//   localStorage.removeItem('authToken')  
+//   localStorage.removeItem('botPackage')
+//   localStorage.removeItem('userData')
+//   localStorage.removeItem('userEmail')
+//   localStorage.removeItem('UserId')
+  
+//   route.push('/login')
+// }
 
   const navItems = [
     {
@@ -49,25 +63,25 @@ export default function Sidebar() {
         )},
       ]
     },
-    {
-      group: 'Finance',
-      items: [
-        { href: '/wallet', label: 'Wallet', icon: (
-          <svg className="w-4 h-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4">
-            <rect x="1" y="4" width="14" height="9" rx="1.5"/>
-            <path d="M10 8.5h2.5M1 7h14" strokeLinecap="round"/>
-          </svg>
-        )},
-        { href: '/community', label: 'Community', icon: (
-          <svg className="w-4 h-4" viewBox="0 0 16 16" fill="currentColor">
-            <circle cx="5.5" cy="5" r="2.5"/>
-            <circle cx="11" cy="5.5" r="2"/>
-            <path d="M1 14c0-2.5 2-4.5 4.5-4.5S10 11.5 10 14"/>
-            <path d="M12.5 9.5c1.4.4 2.5 1.7 2.5 3.5" stroke="currentColor" strokeWidth="1.2" fill="none" strokeLinecap="round"/>
-          </svg>
-        )},
-      ]
-    },
+    // {
+    //   group: 'Finance',
+    //   items: [
+    //     { href: '/wallet', label: 'Wallet', icon: (
+    //       <svg className="w-4 h-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4">
+    //         <rect x="1" y="4" width="14" height="9" rx="1.5"/>
+    //         <path d="M10 8.5h2.5M1 7h14" strokeLinecap="round"/>
+    //       </svg>
+    //     )},
+    //     { href: '/community', label: 'Community', icon: (
+    //       <svg className="w-4 h-4" viewBox="0 0 16 16" fill="currentColor">
+    //         <circle cx="5.5" cy="5" r="2.5"/>
+    //         <circle cx="11" cy="5.5" r="2"/>
+    //         <path d="M1 14c0-2.5 2-4.5 4.5-4.5S10 11.5 10 14"/>
+    //         <path d="M12.5 9.5c1.4.4 2.5 1.7 2.5 3.5" stroke="currentColor" strokeWidth="1.2" fill="none" strokeLinecap="round"/>
+    //       </svg>
+    //     )},
+    //   ]
+    // },
     {
       group: 'Account',
       items: [
@@ -77,12 +91,30 @@ export default function Sidebar() {
             <path d="M2 14c0-3.3 2.7-6 6-6s6 2.7 6 6" opacity=".8"/>
           </svg>
         )},
+
+        
+//        { href: '#', label: 'Signout', icon: (
+//   <svg 
+//     className="w-4 h-4 text-red-500" 
+//     viewBox="0 0 24 24" 
+//     fill="none" 
+//     stroke="currentColor" 
+//     strokeWidth="2" 
+//     strokeLinecap="round" 
+//     strokeLinejoin="round"
+//   >
+//     <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+//     <polyline points="16 17 21 12 16 7" />
+//     <line x1="21" y1="12" x2="9" y2="12" />
+//   </svg>
+// ), className: "text-red-500 hover:text-red-400",
+// onClick: handleSignout }
       ]
     }
   ]
 
   return (
-    <aside className="relative flex flex-col w-[215px] h-screen bg-[#060f20] border border-[rgba(124,58,237,0.12)] flex-shrink-0 z-10 overflow-hidden">
+    <aside className="relative flex flex-col w-[215px] h-screen bg-[#060f20]  flex-shrink-0 z-10 overflow-hidden">
       <div className="sb-glow" />
 
       {/* Logo */}

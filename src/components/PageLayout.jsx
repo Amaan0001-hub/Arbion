@@ -29,7 +29,9 @@ export default function PageLayout({ children, topbarProps }) {
     <>
       <div className="flex h-screen overflow-hidden lg:flex" style={{ background: 'var(--bg)' }}>
         {/* Sidebar */}
-        <div className={`lg:relative lg:translate-x-0 fixed lg:w-[215px] h-screen z-40 transition-transform lg:z-10 flex-shrink-0 overflow-hidden bg-[#060f20] border-r border-[rgba(124,58,237,0.12)] ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}>
+        <div className={`lg:relative lg:translate-x-0 fixed lg:w-[215px] h-screen z-40 transition-transform lg:z-10 
+          flex-shrink-0 overflow-hidden bg-[#060f20] border-[rgba(124,58,237,0.12)] 
+          ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}>
           <Sidebar />
         </div>
 

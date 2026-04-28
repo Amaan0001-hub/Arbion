@@ -172,10 +172,13 @@ export default function BotStrip({ onOpen }) {
     <>
       <div
         onClick={onOpen}
-        className="card-hi flex items-center gap-4 p-4 rounded-xl border border-[rgba(124,58,237,0.2)] bg-[#060f20] cursor-pointer hover:border-[rgba(124,58,237,0.4)] transition-all mb-4 shadow-[0_0_30px_rgba(124,58,237,0.06)]"
+        className="card-hi flex-wrap-new flex items-center gap-4 p-4 
+        rounded-xl border border-[rgba(124,58,237,0.2)] bg-[#060f20]
+        cursor-pointer hover:border-[rgba(124,58,237,0.4)] transition-all mb-4
+        shadow-[0_0_30px_rgba(124,58,237,0.06)]"
       >
         {/* Bot icon */}
-        <div className="relative flex-shrink-0">
+        <div className="relative flex-shrink-0 add-width1">
           <div className="bot-ring" />
           <svg width="40" height="40" viewBox="0 0 64 64" fill="none">
             <rect x="10" y="18" width="44" height="34" rx="9" stroke="#a78bfa" strokeWidth="1.5"/>
@@ -204,8 +207,8 @@ export default function BotStrip({ onOpen }) {
         </div>
 
         {/* Info */}
-        <div className="flex-1 min-w-0">
-          <div className="mb-1 text-base font-black">Arbion <span className="text-[#a78bfa]">AI Bot</span></div>
+        <div className="flex-1 min-w-0 add-width2">
+          <div className="mb-1 text-base font-black">Arbion <span className="text-[#a78bfa]">AI Engine</span></div>
           <p className="text-[11.5px] text-[var(--t2)] leading-relaxed mb-2.5">
             MEV + Cross-DEX + Flash Loan arbitrage — Earn passively 24/7 across SOL, ETH & BSC. Click to learn more & activate.
           </p>
@@ -255,7 +258,7 @@ export default function BotStrip({ onOpen }) {
                 <svg className="w-3.5 h-3.5" viewBox="0 0 16 16" fill="currentColor">
                   <polygon points="4,2 14,8 4,14"/>
                 </svg>
-                Linked ID
+                Linked  Cross Market ID
               </>
             )}
           </button>

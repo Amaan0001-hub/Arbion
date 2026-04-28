@@ -96,6 +96,67 @@ import { useState, useEffect } from 'react'
 export default function IncomeCards() {
   const [packageAmount, setPackageAmount] = useState(null)
   const [isLinked, setIsLinked] = useState(false)
+  const [dashboardData, setDashboardData] = useState({
+    TradingVolume: 0,
+    AverageProfit: 0,
+    NoofTrade: 0
+  })
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+
+  const fetchDashboardData = async (userId) => {
+    console.log('Fetching data for userId:', userId) // Debug log
+    
+    if (!userId) {
+      console.log('No userId found')
+      setLoading(false)
+      return
+    }
+    
+    try {
+      const url = `https://apis.arbionai.com/api/Authentication/userDashboardDetails?URID=${userId}`
+      console.log('API URL:', url) // Debug log
+      
+      const response = await fetch(url, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        // Important: Add this if CORS is blocking
+        mode: 'cors',
+      })
+      
+      console.log('Response status:', response.status) // Debug log
+      
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`)
+      }
+      
+      const result = await response.json()
+      console.log('API Response:', result) // Debug log
+      
+      if (result.statusCode === 200 && result.data && result.data[0]) {
+        const data = result.data[0]
+        setDashboardData({
+          TradingVolume: data.TradingVolume || 0,
+          AverageProfit: data.AverageProfit || 0,
+          NoofTrade: data.NoofTrade || 0
+        })
+        
+        if (data.Package) {
+          setPackageAmount(data.Package)
+          localStorage.setItem('botPackage', data.Package.toString())
+        }
+      } else {
+        console.log('Invalid response structure:', result)
+      }
+    } catch (error) {
+      console.error('Error fetching dashboard data:', error)
+      setError(error.message)
+    } finally {
+      setLoading(false)
+    }
+  }
 
   useEffect(() => {
     // Check if bot is linked and get package amount
@@ -111,7 +172,32 @@ export default function IncomeCards() {
       setPackageAmount(parseFloat(packageFromVerify))
     }
     
-    // Listen for storage changes (when linking happens)
+    // Get UserData from localStorage
+    const userDataString = localStorage.getItem('userData')
+    console.log('UserData from localStorage:', userDataString) // Debug log
+    
+    if (userDataString) {
+      try {
+        const parsedUserData = JSON.parse(userDataString)
+        console.log('Parsed UserData:', parsedUserData) // Debug log
+        
+        if (parsedUserData.UserId) {
+          fetchDashboardData(parsedUserData.UserId)
+        } else {
+          console.log('UserId not found in UserData')
+          setLoading(false)
+        }
+      } catch (error) {
+        console.error('Error parsing UserData:', error)
+        setError('Failed to parse user data')
+        setLoading(false)
+      }
+    } else {
+      console.log('UserData not found in localStorage')
+      setLoading(false)
+    }
+    
+    // Listen for storage changes
     const handleStorageChange = () => {
       const updatedLinked = localStorage.getItem('isLinked') === 'true'
       const updatedPackage = localStorage.getItem('botPackage') || localStorage.getItem('lastVerifiedPackage')
@@ -120,17 +206,40 @@ export default function IncomeCards() {
       if (updatedPackage) {
         setPackageAmount(parseFloat(updatedPackage))
       }
+      
+      const updatedUserData = localStorage.getItem('UserData')
+      if (updatedUserData) {
+        try {
+          const parsedUserData = JSON.parse(updatedUserData)
+          if (parsedUserData.UserId) {
+            fetchDashboardData(parsedUserData.UserId)
+          }
+        } catch (error) {
+          console.error('Error parsing updated UserData:', error)
+        }
+      }
     }
     
     window.addEventListener('storage', handleStorageChange)
     return () => window.removeEventListener('storage', handleStorageChange)
   }, [])
 
+  // Show error if any
+  if (error) {
+    return (
+      <div className="grid grid-cols-2 gap-3 mb-4 lg:grid-cols-4">
+        <div className="col-span-4 p-4 text-center text-red-500 bg-red-500/10 rounded-xl">
+          Error: {error} - Check console for details
+        </div>
+      </div>
+    )
+  }
+
   const cards = [
     {
       label: 'Package',
       value: packageAmount ? `$${packageAmount.toFixed(2)}` : '$0.00',
-      change: isLinked ? '+ Active' : 'Not Linked',
+      
       color: '#a78bfa',
       bg: 'rgba(124,58,237,0.08)',
       border: 'rgba(124,58,237,0.15)',
@@ -144,9 +253,9 @@ export default function IncomeCards() {
       ),
     },
     {
-      label: 'Trading Income',
-      value: '$4,285.60',
-      change: '+12.1% today',
+      label: 'Trading Volume',
+      value: loading ? 'Loading...' : `$${dashboardData.TradingVolume.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+     
       color: '#22d3ee',
       bg: 'rgba(6,182,212,0.08)',
       border: 'rgba(6,182,212,0.15)',
@@ -158,7 +267,53 @@ export default function IncomeCards() {
         </svg>
       ),
     },
+    {
+      label: 'Average Profit',
+      value: loading ? 'Loading...' : `$${dashboardData.AverageProfit.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+      
+      color: '#22d3ee',
+      bg: 'rgba(6,182,212,0.08)',
+      border: 'rgba(6,182,212,0.15)',
+      shadow: '0 4px 20px rgba(6,182,212,0.08)',
+      icon: (
+        <svg viewBox="0 0 20 20" fill="none" stroke="#22d3ee" strokeWidth="1.5" className="w-5 h-5">
+          <path d="M2 12L6 8L9 11L14 5L18 9" strokeLinecap="round" strokeLinejoin="round"/>
+          <path d="M14 3H18V7" strokeLinecap="round" strokeLinejoin="round"/>
+        </svg>
+      ),
+    },
+    {
+      label: 'No of Trade',
+      value: loading ? 'Loading...' : dashboardData.NoofTrade.toString(),
+      
+      color: '#22d3ee',
+      bg: 'rgba(6,182,212,0.08)',
+      border: 'rgba(6,182,212,0.15)',
+      shadow: '0 4px 20px rgba(6,182,212,0.08)',
+      icon: (
+        <svg viewBox="0 0 20 20" fill="none" stroke="#22d3ee" strokeWidth="1.5" className="w-5 h-5">
+          <rect x="2" y="8" width="4" height="10" rx="1"/>
+          <rect x="8" y="5" width="4" height="13" rx="1"/>
+          <rect x="14" y="2" width="4" height="16" rx="1"/>
+        </svg>
+      ),
+    },
   ]
+
+  if (loading) {
+    return (
+      <div className="grid grid-cols-2 gap-3 mb-4 lg:grid-cols-4">
+        {[1, 2, 3, 4].map((i) => (
+          <div key={i} className="p-4 border rounded-xl animate-pulse" style={{ background: 'rgba(124,58,237,0.05)', borderColor: 'rgba(124,58,237,0.1)' }}>
+            <div className="w-8 h-8 mb-3 rounded-lg bg-gray-700/30"></div>
+            <div className="w-16 h-3 mb-1 rounded bg-gray-700/30"></div>
+            <div className="w-24 h-6 mb-2 rounded bg-gray-700/30"></div>
+            <div className="w-20 h-4 rounded bg-gray-700/30"></div>
+          </div>
+        ))}
+      </div>
+    )
+  }
 
   return (
     <div className="grid grid-cols-2 gap-3 mb-4 lg:grid-cols-4">
@@ -173,19 +328,9 @@ export default function IncomeCards() {
           </div>
           <div className="text-[11px] font-semibold mb-1" style={{ color: card.color }}>{card.label}</div>
           <div className="mb-2 font-mono text-xl font-black" style={{ color: card.color }}>{card.value}</div>
-          <span
-            className="text-[10px] font-bold px-2 py-0.5 rounded-full"
-            style={{ 
-              background: card.bg, 
-              color: card.label === 'Package' && isLinked ? '#10b981' : card.color, 
-              border: `1px solid ${card.label === 'Package' && isLinked ? 'rgba(16,185,129,0.3)' : card.border}`
-            }}
-          >
-            {card.label === 'Package' && isLinked ? '🟢 ' : '▲ '}{card.change}
-          </span>
+         
         </div>
       ))}
     </div>
   )
 }
-

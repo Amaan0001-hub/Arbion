@@ -105,7 +105,7 @@ export default function CommunityPage() {
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="text-sm font-bold truncate">{ref.name}</div>
-                      <div className="text-[10.5px] text-gray-500">Vol: {ref.volume}</div>
+                      <div className="text-[10.5px] text-white-500">Vol: {ref.volume}</div>
                     </div>
                     <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${getLevelColor(ref.level)}`}>
                       {ref.level}
@@ -122,7 +122,7 @@ export default function CommunityPage() {
           {/* Right Column */}
           <div className="space-y-4">
             {/* Referral Link Card */}
-            <div className="bg-[#11131f] rounded-xl border border-gray-800/50 p-4 shadow-lg">
+            {/* <div className="bg-[#11131f] rounded-xl border border-gray-800/50 p-4 shadow-lg">
               <div className="mb-3 text-xs font-semibold tracking-wide">Your Referral Link</div>
               <div className="p-2 mb-3 font-mono text-xs break-all border border-gray-700 rounded-lg bg-black/40 text-sky-400">
                 {referralLink}
@@ -136,7 +136,7 @@ export default function CommunityPage() {
               <div className="p-2 text-xs border rounded-lg bg-emerald-500/10 border-emerald-500/30 text-emerald-400">
                 💰 Earn up to 8% on referred profits · 3-level deep
               </div>
-            </div>
+            </div> */}
 
             {/* Commission Tiers Card */}
             <div className="bg-[#11131f] rounded-xl border border-gray-800/50 p-4 shadow-lg">

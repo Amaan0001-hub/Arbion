@@ -365,7 +365,6 @@ export default function SignupPage() {
     e.preventDefault()
     if (!validateForm()) return
     try {
-      setLoading(true)
       const res = await fetch("https://apis.arbionai.com/api/Authentication/userRegistration", {
         method: "POST",
         headers: { "Content-Type": "application/json" },

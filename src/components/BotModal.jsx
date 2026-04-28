@@ -531,7 +531,7 @@ export default function BotModal({ open, onClose, onActivate }) {
       if (storedUserId) {
         setMainUserId(storedUserId)
       } else {
-        
+
       }
 
       // Reset all states when modal opens
@@ -778,8 +778,8 @@ export default function BotModal({ open, onClose, onActivate }) {
                   <div className="absolute inset-0 w-3 h-3 bg-[#10b981] rounded-full animate-ping opacity-75"></div>
                 </div>
                 <div className="flex-1">
-                  <p className="text-[13px] font-bold text-[#10b981]">🤖 Bot is Already Running!</p>
-                  <p className="text-[10px] text-[var(--t2)] mt-0.5">Your AI bot is actively scanning and executing profitable trades</p>
+                  <p className="text-[13px] font-bold text-[#10b981]">🤖 System is Active & Running</p>
+                  <p className="text-[10px] text-[var(--t2)] mt-0.5">Your AI engine is continuously scanning and executing profitable opportunities.</p>
                 </div>
                 <svg className="w-8 h-8 text-[#10b981]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -789,7 +789,7 @@ export default function BotModal({ open, onClose, onActivate }) {
           )}
 
           {/* Hero */}
-          <div className="flex gap-4 mb-5">
+          <div className="flex flex-wrap gap-1 mb-5">
             <div className="relative flex-shrink-0">
               <div className="bot-ring" />
               <svg width="56" height="56" viewBox="0 0 64 64" fill="none">
@@ -811,7 +811,7 @@ export default function BotModal({ open, onClose, onActivate }) {
                 <span className="text-[9px] font-bold px-1.5 py-0.5 rounded tag-green">v3.4</span>
               </div>
               <p className="text-[11.5px] text-[var(--t2)] leading-relaxed mb-2">
-                Real-time arbitrage across Solana, Ethereum & BSC — fast, smart, and profit-optimized.
+                Link your Cross Market account with Arbion to enable seamless arbitrage execution.
               </p>
               <div className="flex gap-1.5 flex-wrap">
                 <span className="text-[10px] font-semibold px-2 py-0.5 rounded tag-mev">MEV Sandwich</span>
@@ -830,23 +830,23 @@ export default function BotModal({ open, onClose, onActivate }) {
               {/* Stats */}
               <div className="grid grid-cols-2 gap-2 mb-4">
                 <div className="bg-[rgba(255,255,255,0.03)] border border-[rgba(255,255,255,0.06)] rounded-lg p-3 text-center">
-                  <div className="text-[11px] text-[var(--t3)]">Bot Uptime</div>
+                  <div className="text-[11px] text-[var(--t3)]">Engine Status</div>
                   <div className="text-base font-black text-[#10b981] font-mono">Active</div>
                 </div>
                 <div className="bg-[rgba(255,255,255,0.03)] border border-[rgba(255,255,255,0.06)] rounded-lg p-3 text-center">
-                  <div className="text-[11px] text-[var(--t3)]">Status</div>
+                  <div className="text-[11px] text-[var(--t3)]">Network</div>
                   <div className="text-base font-black text-[#06b6d4] font-mono">Online</div>
                 </div>
               </div>
 
-              
+
             </>
           ) : (
             <>
               {/* User ID Input Field */}
               <div className="mb-4">
                 <label className="block text-[11px] font-semibold text-[var(--t3)] mb-2 uppercase tracking-wide">
-                  Linked Your User ID
+                  Cross Market User ID
                 </label>
                 <div className="relative">
                   <input
@@ -975,19 +975,33 @@ export default function BotModal({ open, onClose, onActivate }) {
                 ))}
               </div>
 
-              {/* Features */}
-              <div className="space-y-1.5 mb-5">
-                {[
-                  'Real-time blockchain scanning via Solscan (Solana), Etherscan (Ethereum) & BscScan (BSC)',
-                  'Ultra-fast execution engine optimized for low latency on Solana & high liquidity on Ethereum',
-                  'Smart gas & fee optimization for Ethereum and BSC transactions',
-                  'Live transaction tracking with verified TXIDs directly from blockchain explorers',
-                ].map((f, i) => (
-                  <div key={i} className="flex items-start gap-2 text-[11.5px] text-[var(--t2)]">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#7c3aed] mt-1 flex-shrink-0" />
-                    {f}
-                  </div>
-                ))}
+              <div className="mb-5">
+                {/* Heading */}
+                <h3 className="text-xs font-bold uppercase tracking-wide text-[#7c3aed] mb-3">
+                  User Options
+                </h3>
+
+                {/* 2 Column Layout */}
+                <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 mb-4">
+                  {[
+                    'Start Arbitrage',
+                    'Set Trading Preferences',
+                    'View Opportunities',
+                    'Disconnect Account',
+                  ].map((f, i) => (
+                    <div key={i} className="flex items-start gap-2 text-[11.5px] text-[var(--t2)]">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#7c3aed] mt-1 flex-shrink-0" />
+                      {f}
+                    </div>
+                  ))}
+                </div>
+
+                {/* Important Note */}
+                <div className="text-[11px] text-[var(--t2)] leading-snug">
+                  <span className="text-[#7c3aed] font-semibold">Important Note:</span><br />
+                  Arbion runs on predefined strategies. You can adjust risk, trade limits,
+                  and execution settings anytime.
+                </div>
               </div>
 
               {/* Activate Button */}
@@ -996,7 +1010,7 @@ export default function BotModal({ open, onClose, onActivate }) {
                 disabled={!packageAmount || isVerifying || !otpVerified}
                 className="w-full py-3 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-[#7c3aed] to-[#4f46e5] hover:opacity-90 transition-opacity shadow-[0_0_20px_rgba(124,58,237,0.35)] disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                ⚡ Activate Bot — Start Earning Now
+                ⚡ Verify & Connect
               </button>
             </>
           )}
